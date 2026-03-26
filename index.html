@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Sistema de Busca</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #f5b21c;
+}
+
+header {
+  background: black;
+  color: white;
+  padding: 15px;
+}
+
+.container {
+  padding: 20px;
+}
+
+button {
+  background: black;
+  color: white;
+  padding: 15px 25px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  margin: 10px;
+}
+
+input {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  margin: 5px;
+}
+
+.hidden {
+  display: none;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+th, td {
+  border: 1px solid #ccc;
+  padding: 5px;
+  font-size: 12px;
+}
+
+th {
+  background: yellow;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🦁 LUPUS - Sistema de Busca</h2>
+</header>
+
+<div class="container">
+
+<!-- PAGINA 1 -->
+<div id="home">
+  <h2>Escolha o tipo de busca</h2>
+  <button onclick="mostrar('codigo')">Buscar Código</button>
+  <button onclick="mostrar('caracteristicas')">Buscar com Características</button>
+</div>
+
+<!-- PAGINA 2 -->
+<div id="codigo" class="hidden">
+  <button onclick="voltar()">⬅ Voltar</button>
+  <h2>Buscar por Código</h2>
+  <input id="buscaCodigo" placeholder="Digite o código">
+  <button onclick="buscarCodigo()">Buscar</button>
+  <div id="resultadoCodigo"></div>
+</div>
+
+<!-- PAGINA 3 -->
+<div id="caracteristicas" class="hidden">
+  <button onclick="voltar()">⬅ Voltar</button>
+  <h2>Busca por Características</h2>
+
+  <input id="descricao" placeholder="Descrição">
+  <input id="categoria" placeholder="Categoria">
+  <input id="tipo" placeholder="Tipo">
+  <input id="entrada_ar" placeholder="Entrada de ar">
+  <input id="entrada" placeholder="Entrada">
+  <input id="saida" placeholder="Saída">
+  <input id="fluido" placeholder="Fluido">
+  <input id="rateio" placeholder="Rateio">
+  <input id="pressao_trabalho" placeholder="Pressão trabalho">
+  <input id="pressao_maxima" placeholder="Pressão máxima">
+  <input id="vazao_livre" placeholder="Vazão livre">
+  <input id="consumo_ar" placeholder="Consumo de ar">
+  <input id="material" placeholder="Material">
+  <input id="capacidade" placeholder="Capacidade">
+  <input id="observacao" placeholder="Observação">
+
+  <br><br>
+  <button onclick="buscarCaracteristicas()">Buscar</button>
+</div>
+
+<!-- PAGINA 4 -->
+<div id="resultado" class="hidden">
+  <button onclick="voltar()">⬅ Voltar</button>
+  <h2>Resultados</h2>
+  <div id="tabela"></div>
+</div>
+
+</div>
+
+<script>
+// 🔗 COLE AQUI SEU LINK DO OPENSHEET
+const url = "https://opensheet.elk.sh/1_Q0Il_wdZ5_QX4yNpCRo5J5zGNKcNXDvkea0PtVG-HM/pagina1";
+
+// navegação
+function mostrar(pagina) {
+  document.querySelectorAll("div[id]").forEach(el => el.classList.add("hidden"));
+  document.getElementById(pagina).classList.remove("hidden");
+}
+
+function voltar() {
+  document.querySelectorAll("div[id]").forEach(el => el.classList.add("hidden"));
+  document.getElementById("home").classList.remove("hidden");
+}
+
+// montar tabela
+function montarTabela(dados) {
+  if (dados.length === 0) {
+    return "<p>Nenhum resultado encontrado</p>";
+  }
+
+  let colunas = Object.keys(dados[0]);
+
+  let html = "<table><tr>";
+  colunas.forEach(c => html += `<th>${c}</th>`);
+  html += "</tr>";
+
+  dados.forEach(item => {
+    html += "<tr>";
+    colunas.forEach(c => {
+      html += `<td>${item[c]}</td>`;
+    });
+    html += "</tr>";
+  });
+
+  html += "</table>";
+  return html;
+}
+
+// 🔎 BUSCA POR CODIGO
+async function buscarCodigo() {
+  let codigo = document.getElementById("buscaCodigo").value.trim().toLowerCase();
+
+  let res = await fetch(url);
+  let dados = await res.json();
+
+  let filtrado = dados.filter(item => {
+    return String(item.codigo).toLowerCase().includes(codigo);
+  });
+
+  document.getElementById("resultadoCodigo").innerHTML = montarTabela(filtrado);
+}
+// 🔎 BUSCA POR CARACTERISTICAS
+async function buscarCaracteristicas() {
+  let res = await fetch(url);
+  let dados = await res.json();
+
+  function val(id){
+    return document.getElementById(id).value.toLowerCase();
+  }
+
+  let filtrado = dados.filter(item => {
+
+    return (
+      (!val("descricao") || item.descricao.toLowerCase().includes(val("descricao"))) &&
+      (!val("categoria") || item.categoria.toLowerCase().includes(val("categoria"))) &&
+      (!val("tipo") || item.tipo.toLowerCase().includes(val("tipo"))) &&
+      (!val("entrada_ar") || item.entrada_ar.toLowerCase().includes(val("entrada_ar"))) &&
+      (!val("entrada") || item.entrada.toLowerCase().includes(val("entrada"))) &&
+      (!val("saida") || item.saida.toLowerCase().includes(val("saida"))) &&
+      (!val("fluido") || item.fluido.toLowerCase().includes(val("fluido"))) &&
+      (!val("rateio") || item.rateio.toLowerCase().includes(val("rateio"))) &&
+      (!val("pressao_trabalho") || item.pressao_trabalho.toLowerCase().includes(val("pressao_trabalho"))) &&
+      (!val("pressao_maxima") || item.pressao_maxima.toLowerCase().includes(val("pressao_maxima"))) &&
+      (!val("vazao_livre") || item.vazao_livre.toLowerCase().includes(val("vazao_livre"))) &&
+      (!val("consumo_ar") || item.consumo_ar.toLowerCase().includes(val("consumo_ar"))) &&
+      (!val("material") || item.material.toLowerCase().includes(val("material"))) &&
+      (!val("capacidade") || item.capacidade.toLowerCase().includes(val("capacidade"))) &&
+      (!val("observacao") || item.observacao.toLowerCase().includes(val("observacao")))
+    );
+
+  });
+
+  document.getElementById("tabela").innerHTML = montarTabela(filtrado);
+  mostrar("resultado");
+}
+
+</script>
+
+</body>
+</html>
